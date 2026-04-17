@@ -1,0 +1,145 @@
+/* ============================================================
+   SLDS 2 Brand Builder — styles.css
+   Companion to index.html
+   ============================================================ */
+
+/* ── Base reset ───────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+/* ── Material Symbols ─────────────────────────────────────── */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+/* ── Registration grid background ────────────────────────── */
+.registration-grid {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Hide scrollbar (cross-browser) ──────────────────────── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up               { animation: fadeUp 0.6s ease forwards; }
+.fade-up-delay-2       { animation: fadeUp 0.6s 0.2s  ease both; }
+.fade-up-delay-3       { animation: fadeUp 0.6s 0.35s ease both; }
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in { animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+/* ── Design token rows ────────────────────────────────────── */
+.token-row {
+  transition: background 0.2s, border-color 0.2s;
+}
+.token-row:hover {
+  background: #f0ede8;
+}
+
+/* ── Style selection chips ────────────────────────────────── */
+.style-chip {
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+.style-chip.selected {
+  background: #a83711;
+  color: white;
+  border-color: #a83711;
+}
+
+/* ── Suggestion chips ─────────────────────────────────────── */
+.suggest-chip:hover {
+  background: #e6ded9;
+}
+
+/* ── Mobile menu open/close ───────────────────────────────── */
+#mobile-menu {
+  transition: opacity 0.2s, transform 0.2s;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+#mobile-menu.open {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+/* ── Full-viewport sections with scroll offset ────────────── */
+section[id] {
+  min-height: 100svh;
+  scroll-margin-top: 56px;
+}
+
+/* ── Coffee image fallback gradient ──────────────────────── */
+.coffee-img-fallback {
+  background: linear-gradient(135deg, #2a2420 0%, #3d2b1f 40%, #1c1a17 100%);
+}
+
+/* ── Progress dots (right-side tracker) ──────────────────── */
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #dcdad5;
+  transition: all 0.3s ease;
+}
+.progress-dot.active {
+  background: #C94F28;
+  width: 20px;
+  border-radius: 3px;
+}
+
+/* ── Image colour-reveal on hover ────────────────────────── */
+.hover-color {
+  filter: grayscale(1);
+  transition: filter 0.8s ease;
+}
+.hover-color:hover {
+  filter: grayscale(0);
+}
+
+/* ── Bottom nav active state ──────────────────────────────── */
+.nav-btn.active .material-symbols-outlined,
+.nav-btn.active .nav-label {
+  color: #C94F28 !important;
+}

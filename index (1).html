@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Atlier — SLDS 2 Brand Builder</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,300;1,14..32,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=swap" rel="stylesheet"/>
+
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-secondary-container": "#67625e",
+          "surface-container": "#f0ede8",
+          "secondary-container": "#e6ded9",
+          "surface-dim": "#dcdad5",
+          "on-surface-variant": "#58423b",
+          "surface-container-highest": "#e5e2dd",
+          "on-background": "#1c1c19",
+          "outline": "#8c716a",
+          "secondary": "#625d59",
+          "surface": "#fcf9f4",
+          "surface-container-lowest": "#ffffff",
+          "on-primary": "#ffffff",
+          "secondary-fixed": "#e9e1dc",
+          "primary": "#a83711",
+          "on-surface": "#1c1c19",
+          "primary-fixed": "#ffdbd1",
+          "surface-bright": "#fcf9f4",
+          "background": "#fcf9f4",
+          "surface-container-high": "#ebe8e3",
+          "surface-container-low": "#f6f3ee",
+          "outline-variant": "#e0c0b7",
+          "on-secondary": "#ffffff",
+          "on-primary-container": "#ffffff",
+          "error": "#ba1a1a",
+        },
+        borderRadius: {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        fontFamily: {
+          "headline": ["'Inter'", "sans-serif"],
+          "body": ["'Inter'", "sans-serif"],
+          "label": ["'Inter'", "sans-serif"],
+          "display": ["'Inter'", "sans-serif"],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+
+  /* Force Inter everywhere */
+  html, body, * {
+    font-family: 'Inter', sans-serif !important;
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined' !important;
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+
+  /* Typography scale — Inter Display feel */
+  .text-display-xl { font-size: clamp(2.8rem, 8vw, 6rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 300; }
+  .text-display-lg { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -0.025em; font-weight: 300; }
+  .text-display-md { font-size: clamp(1.4rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.22em; font-weight: 600; text-transform: uppercase; }
+
+  .registration-grid {
+    background-image:
+      linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .fade-up-delay-2 { animation: fadeUp 0.7s 0.18s cubic-bezier(0.16,1,0.3,1) both; }
+  .fade-up-delay-3 { animation: fadeUp 0.7s 0.32s cubic-bezier(0.16,1,0.3,1) both; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide-in { animation: slideIn 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 0.8s linear infinite; }
+
+  .token-row { transition: background 0.2s, border-color 0.2s; }
+  .token-row:hover { background: #f0ede8; }
+
+  .style-chip { transition: all 0.18s ease; cursor: pointer; }
+  .style-chip.selected { background: #a83711; color: white; border-color: #a83711; }
+  .suggest-chip:hover { background: #e6ded9; }
+
+  #mobile-menu {
+    transition: opacity 0.2s, transform 0.2s;
+    opacity: 0; pointer-events: none; transform: translateY(-8px);
+  }
+  #mobile-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+  section[id] { min-height: 100svh; scroll-margin-top: 56px; }
+
+  .coffee-img-fallback {
+    background: linear-gradient(135deg, #2a2420 0%, #3d2b1f 40%, #1c1a17 100%);
+  }
+
+  .progress-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #dcdad5; transition: all 0.3s ease;
+  }
+  .progress-dot.active { background: #C94F28; width: 20px; border-radius: 3px; }
+
+  .hover-color { filter: grayscale(1); transition: filter 0.8s ease; }
+  .hover-color:hover { filter: grayscale(0); }
+
+  .nav-btn.active .material-symbols-outlined,
+  .nav-btn.active .nav-label { color: #C94F28 !important; }
+
+  /* Generated site iframe container */
+  #generated-iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+
+  /* Loading state */
+  .generating-overlay {
+    position: absolute; inset: 0;
+    background: #fcf9f4;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px; z-index: 10;
+  }
+  .generating-overlay.hidden { display: none; }
+
+  /* Preview error */
+  .preview-error {
+    padding: 2rem; text-align: center; color: #67625e; font-size: 0.85rem;
+  }
+</style>
+</head>
+
+<body class="bg-surface text-on-surface selection:bg-primary-fixed registration-grid">
+
+<!-- TOP NAV -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-4 md:px-6 h-14 bg-[#F5F2ED]/95 backdrop-blur-sm border-b border-stone-200/70">
+  <div class="flex items-center gap-2">
+    <button id="hamburger-btn" class="flex items-center gap-2 focus:outline-none" aria-label="Menu">
+      <span class="material-symbols-outlined text-[#C94F28]">menu</span>
+      <span class="eyebrow text-stone-500 hidden sm:block">ATLIER EDITOR</span>
+    </button>
+  </div>
+  <div class="eyebrow text-[13px] font-semibold tracking-widest text-[#1A1714]">ATLIER</div>
+  <div class="flex items-center gap-3 md:gap-6">
+    <span class="eyebrow text-stone-400 hover:text-[#C94F28] transition-colors cursor-pointer hidden sm:block">DRAFTS</span>
+    <span class="eyebrow text-[#C94F28] cursor-pointer">BUILDER</span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu" class="fixed top-14 left-0 w-full z-40 bg-[#F5F2ED]/98 backdrop-blur-sm border-b border-stone-200/70 py-4 px-6 space-y-1">
+  <a href="#section-1" class="mobile-menu-link block eyebrow text-on-surface-variant hover:text-primary py-2.5 border-b border-outline-variant/20">01 — Brand Input</a>
+  <a href="#section-2" class="mobile-menu-link block eyebrow text-on-surface-variant hover:text-primary py-2.5 border-b border-outline-variant/20">02 — AI Interpretation</a>
+  <a href="#section-3" class="mobile-menu-link block eyebrow text-on-surface-variant hover:text-primary py-2.5 border-b border-outline-variant/20">03 — Generated Site</a>
+  <a href="#section-4" class="mobile-menu-link block eyebrow text-on-surface-variant hover:text-primary py-2.5">04 — Refine</a>
+</div>
+
+<!-- PROGRESS INDICATOR -->
+<div class="fixed right-3 md:right-6 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-2 items-center">
+  <div class="progress-dot active" data-section="1"></div>
+  <div class="progress-dot" data-section="2"></div>
+  <div class="progress-dot" data-section="3"></div>
+  <div class="progress-dot" data-section="4"></div>
+</div>
+
+<main>
+
+  <!-- SECTION 1: Brand Input -->
+  <section class="min-h-svh flex flex-col justify-center items-center px-4 md:px-6 pt-14 pb-24" id="section-1">
+    <div class="w-full max-w-3xl space-y-8 md:space-y-12 text-center">
+
+      <div class="space-y-4 fade-up">
+        <p class="eyebrow text-primary">POWERED BY SLDS 2</p>
+        <h1 class="text-display-xl text-on-background">
+          Your brand has a<br/>
+          <span style="font-style:italic; font-weight:300; color:#C94F28">language.</span> We speak it.
+        </h1>
+        <p class="text-on-secondary-container font-light max-w-xl mx-auto text-sm md:text-base" style="letter-spacing:-0.01em">
+          Describe your business. Not your colors — your personality.
+        </p>
+      </div>
+
+      <div class="relative fade-up-delay-2">
+        <div class="bg-surface-container-lowest border border-outline-variant p-5 md:p-8 rounded-2xl shadow-sm transition-all duration-500 focus-within:shadow-md focus-within:border-primary/40">
+          <textarea
+            id="brand-input"
+            class="w-full bg-transparent border-none focus:ring-0 text-base md:text-lg font-light resize-none h-28 md:h-36 text-on-background text-center"
+            placeholder="I run a specialty coffee roastery in Bangalore. We source single-origin beans from Coorg. Minimal, Japanese-influenced, unhurried..."
+            style="letter-spacing:-0.01em"
+          ></textarea>
+
+          <div class="flex flex-col sm:flex-row justify-between items-center mt-4 md:mt-6 gap-4">
+            <div class="flex items-center gap-3">
+              <div class="px-3 py-1.5 rounded-full bg-surface-container-high eyebrow text-on-surface-variant flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary pulse-dot"></span>
+                Brand Style
+              </div>
+            </div>
+            <button id="analyze-btn"
+               class="flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-white text-xs font-semibold tracking-wide hover:bg-primary/90 active:scale-95 transition-all shadow-lg shadow-primary/20">
+              <span style="font-size:11px;letter-spacing:0.1em">ANALYSE BRAND</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style chips -->
+      <div class="flex flex-wrap gap-2 justify-center fade-up-delay-3">
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Minimal</span>
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Bold &amp; expressive</span>
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Warm and local</span>
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Precise &amp; technical</span>
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Premium</span>
+        <span class="style-chip px-4 py-2 rounded-full border border-outline-variant/40 eyebrow text-on-surface-variant">Playful</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 2: AI Brand Interpretation -->
+  <section class="min-h-svh grid md:grid-cols-2 overflow-hidden bg-surface-container-low border-y border-outline-variant/20" id="section-2">
+
+    <div class="p-8 md:p-16 lg:p-24 flex flex-col justify-center space-y-8 md:space-y-14 pb-28 md:pb-16">
+      <div>
+        <p class="eyebrow text-on-surface-variant mb-4">WHAT WE UNDERSTOOD</p>
+        <h2 id="brand-interpretation-title" class="text-display-lg text-on-background">
+          Precise · Unhurried · Tactile
+        </h2>
+      </div>
+
+      <div id="token-table" class="divide-y divide-outline-variant/10">
+        <div class="token-row py-4 md:py-6 border-l-2 border-primary pl-6 md:pl-8">
+          <p class="font-mono eyebrow text-primary mb-1">color.primary</p>
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
+            <span class="text-display-md flex items-center gap-3">
+              #1C1A17
+              <span class="inline-block w-4 h-4 rounded-sm bg-[#1C1A17]"></span>
+            </span>
+            <span class="text-xs text-on-secondary-container">Warm near-black. Depth without coldness.</span>
+          </div>
+        </div>
+        <div class="token-row py-4 md:py-6 border-l-2 border-transparent hover:border-outline-variant pl-6 md:pl-8">
+          <p class="font-mono eyebrow text-on-surface-variant mb-1">type.heading</p>
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
+            <span class="text-display-md" style="font-style:italic">Inter Display</span>
+            <span class="text-xs text-on-secondary-container">Geometric precision meets editorial restraint.</span>
+          </div>
+        </div>
+        <div class="token-row py-4 md:py-6 border-l-2 border-transparent hover:border-outline-variant pl-6 md:pl-8">
+          <p class="font-mono eyebrow text-on-surface-variant mb-1">spacing.section</p>
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
+            <span class="text-display-md">120px vertical</span>
+            <span class="text-xs text-on-secondary-container">Generous whitespace. Unhurried pace.</span>
+          </div>
+        </div>
+        <div class="token-row py-4 md:py-6 border-l-2 border-transparent hover:border-outline-variant pl-6 md:pl-8">
+          <p class="font-mono eyebrow text-on-surface-variant mb-1">border.radius</p>
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
+            <span class="text-display-md">2px</span>
+            <span class="text-xs text-on-secondary-container">Near-zero radius signals precision.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <button id="build-website-btn"
+           class="px-6 md:px-8 py-3 rounded-full bg-on-background text-white text-xs font-semibold tracking-wide hover:bg-on-background/90 transition-all flex items-center gap-2">
+          Build my website
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </button>
+        <button class="text-xs font-semibold tracking-wide uppercase text-on-surface-variant hover:text-primary transition-colors border-b border-transparent hover:border-primary" style="font-size:10px;letter-spacing:0.12em">
+          Adjust this
+        </button>
+      </div>
+    </div>
+
+    <!-- Moodboard: desktop -->
+    <div class="hidden md:grid grid-cols-2 grid-rows-3 gap-3 p-10 lg:p-12 bg-surface-container-high/50">
+      <div class="rounded-xl overflow-hidden shadow-sm relative group coffee-img-fallback">
+        <img class="w-full h-full object-cover hover-color"
+          src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=400&q=80"
+          alt="Coffee beans" onerror="this.style.display='none'"/>
+        <div class="absolute inset-0 bg-on-background/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+          <span class="text-white eyebrow">TONAL GUIDANCE</span>
+        </div>
+      </div>
+      <div class="bg-[#1C1A17] rounded-xl flex items-center justify-center">
+        <span class="text-surface text-5xl font-light" style="letter-spacing:-0.04em;font-style:italic">Aa</span>
+      </div>
+      <div class="bg-primary rounded-xl flex items-center justify-center p-6 text-white">
+        <p class="eyebrow text-center leading-relaxed">Precise Registration<br/>Scale 1:1.618</p>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/20 p-5 flex flex-col justify-between">
+        <span class="eyebrow text-on-surface-variant">Color Palette</span>
+        <div class="flex gap-2">
+          <div class="w-8 h-8 rounded-sm bg-[#1C1A17]"></div>
+          <div class="w-8 h-8 rounded-sm bg-[#C94F28]"></div>
+          <div class="w-8 h-8 rounded-sm bg-[#F5F2ED]"></div>
+          <div class="w-8 h-8 rounded-sm bg-[#E6DED9]"></div>
+        </div>
+      </div>
+      <div class="col-span-2 bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/20 space-y-3">
+        <div class="flex justify-between items-baseline">
+          <span class="eyebrow text-on-surface-variant">Display Light</span>
+          <span class="text-[10px] text-on-secondary-container">Aroma &amp; Co.</span>
+        </div>
+        <div class="flex justify-between items-start py-2 gap-4">
+          <span class="eyebrow text-on-surface-variant shrink-0">Body Regular</span>
+          <span class="text-sm text-right text-on-secondary-container font-light">The art of brewing begins with the silence of the bean.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moodboard: mobile -->
+    <div class="md:hidden flex gap-3 px-8 pb-10 overflow-x-auto no-scrollbar">
+      <div class="shrink-0 w-32 h-24 rounded-xl bg-[#1C1A17] flex items-center justify-center">
+        <span class="text-surface text-3xl font-light" style="letter-spacing:-0.04em;font-style:italic">Aa</span>
+      </div>
+      <div class="shrink-0 w-32 h-24 rounded-xl bg-primary flex items-center justify-center">
+        <p class="eyebrow text-center text-white px-2">Precise<br/>Registration</p>
+      </div>
+      <div class="shrink-0 w-32 h-24 rounded-xl bg-surface-container-lowest border border-outline-variant/20 p-4 flex flex-col justify-between">
+        <span class="eyebrow text-on-surface-variant" style="font-size:9px">Color.Primary</span>
+        <span class="text-sm font-medium">#1C1A17</span>
+      </div>
+      <div class="shrink-0 w-32 h-24 rounded-xl overflow-hidden coffee-img-fallback">
+        <img class="w-full h-full object-cover"
+          src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=200&q=70"
+          alt="Coffee" onerror="this.style.display='none'"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Generated Website Preview -->
+  <section class="min-h-svh bg-surface flex flex-col p-4 md:p-6 pt-16 md:pt-6" id="section-3">
+    <div class="w-full max-w-6xl mx-auto flex flex-col gap-4" style="min-height:calc(100svh - 2rem)">
+
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 px-1 pt-4 md:pt-2 shrink-0">
+        <div class="flex items-center gap-4">
+          <p class="eyebrow text-on-surface-variant">Generated using SLDS 2</p>
+          <span id="component-count" class="text-[10px] font-medium text-on-secondary-container">12 components · 5 tokens</span>
+        </div>
+        <a href="#section-4"
+           class="px-5 py-2 rounded-full border border-primary text-primary eyebrow hover:bg-primary hover:text-white transition-all flex items-center gap-2 shrink-0">
+          Refine with AI <span class="material-symbols-outlined text-xs">south</span>
+        </a>
+      </div>
+
+      <!-- Browser frame -->
+      <div class="flex-1 rounded-xl border border-outline-variant/30 bg-white shadow-2xl overflow-hidden flex flex-col" style="min-height:65svh">
+        <div class="h-10 bg-surface-container-low border-b border-outline-variant/20 flex items-center px-3 gap-2 shrink-0">
+          <div class="flex gap-1.5 shrink-0">
+            <div class="w-2.5 h-2.5 rounded-full bg-error/30"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-secondary-container"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+          </div>
+          <div id="preview-url" class="flex-1 mx-2 md:mx-16 bg-white rounded py-1 px-3 text-[10px] text-center text-on-surface-variant border border-outline-variant/10 truncate">
+            aromaandco.com
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-sm shrink-0">refresh</span>
+        </div>
+
+        <!-- Iframe for generated site / static fallback -->
+        <div class="flex-1 relative overflow-hidden">
+          <!-- Loading overlay -->
+          <div id="generating-overlay" class="generating-overlay hidden">
+            <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full spin"></div>
+            <div class="text-center space-y-1">
+              <p class="eyebrow text-primary">GENERATING YOUR WEBSITE</p>
+              <p id="gen-status" class="text-xs text-on-secondary-container font-light">Analysing brand personality...</p>
+            </div>
+          </div>
+
+          <!-- Generated / default preview -->
+          <div id="site-preview" class="flex-1 overflow-y-auto no-scrollbar bg-[#fcf9f4] h-full">
+            <!-- Default static preview (replaced when AI generates) -->
+            <nav class="flex justify-between items-center px-6 md:px-10 py-5 md:py-8">
+              <h3 style="font-style:italic;font-weight:300;letter-spacing:-0.02em;font-size:1.1rem">Aroma &amp; Co.</h3>
+              <div class="flex gap-5 md:gap-10">
+                <span class="eyebrow hidden sm:block cursor-pointer hover:text-primary transition-colors">Origins</span>
+                <span class="eyebrow hidden sm:block cursor-pointer hover:text-primary transition-colors">Process</span>
+                <span class="eyebrow cursor-pointer hover:text-primary transition-colors">Shop</span>
+              </div>
+            </nav>
+
+            <div class="px-6 md:px-10 py-8 md:py-16 grid md:grid-cols-2 gap-8 md:gap-20 items-center">
+              <div class="space-y-5 md:space-y-10">
+                <h4 class="text-on-background" style="font-size:clamp(2.2rem,6vw,4.5rem);line-height:1.05;letter-spacing:-0.03em;font-weight:300">
+                  Single origin.<br/>Single intention.
+                </h4>
+                <p class="text-xs md:text-sm leading-relaxed text-on-secondary-container max-w-md font-light">
+                  Our Bangalore roastery focuses on the micro-narratives of the bean. From the heights of Coorg to your morning cup, we preserve the unhurried craft of tactile brewing.
+                </p>
+                <button class="px-8 md:px-10 py-3 md:py-4 bg-[#1C1A17] text-white hover:bg-primary transition-colors" style="font-size:10px;font-weight:600;letter-spacing:0.18em">
+                  THE COLLECTION
+                </button>
+              </div>
+              <div class="aspect-[4/5] bg-surface-container-low relative overflow-hidden rounded-sm coffee-img-fallback max-h-64 md:max-h-full">
+                <img class="w-full h-full object-cover hover-color"
+                  src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80"
+                  alt="Coffee being poured" onerror="this.style.display='none'"/>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 border-t border-outline-variant/10">
+              <div class="p-8 md:p-10 border-b md:border-b-0 md:border-r border-outline-variant/10 flex flex-col justify-center">
+                <span class="eyebrow text-primary mb-4">THE SOURCE</span>
+                <p style="font-size:clamp(1.1rem,2.5vw,1.5rem);line-height:1.3;letter-spacing:-0.02em;font-weight:300">
+                  Sourced directly from estates that value biodiversity over volume.
+                </p>
+              </div>
+              <div class="bg-[#1C1A17] p-8 md:p-10 text-surface flex items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 registration-grid"></div>
+                <div class="relative text-center">
+                  <p style="font-style:italic;font-weight:300;font-size:2rem;letter-spacing:-0.03em">Coorg 12.0</p>
+                  <p class="eyebrow mt-2">Limited Reserve</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Refinement -->
+  <section class="min-h-svh flex flex-col items-center justify-center px-4 pb-28 md:pb-16 relative overflow-hidden" id="section-4">
+    <div class="absolute inset-0 opacity-10 pointer-events-none registration-grid"></div>
+
+    <div class="relative w-full max-w-2xl space-y-6 slide-in">
+      <div class="text-center space-y-3">
+        <span class="material-symbols-outlined text-primary text-4xl">auto_awesome</span>
+        <h2 class="text-display-md" style="font-style:italic">Perfecting the vision</h2>
+        <p class="text-on-secondary-container text-sm font-light">The first draft is just the foundation. Let's sculpt the details.</p>
+      </div>
+
+      <!-- Chat history -->
+      <div class="space-y-3 max-h-44 overflow-y-auto no-scrollbar px-1" id="chat-history">
+        <div class="flex justify-end">
+          <div class="bg-on-background text-white text-xs px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-xs font-light">
+            Make the hero section feel more minimal
+          </div>
+        </div>
+        <div class="flex gap-3 justify-start">
+          <div class="w-7 h-7 rounded-full bg-primary shrink-0 flex items-center justify-center mt-0.5">
+            <span class="material-symbols-outlined text-white text-xs">auto_awesome</span>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant/20 text-xs px-4 py-2.5 rounded-2xl rounded-tl-sm max-w-xs text-on-secondary-container font-light">
+            Reduced hero padding, stripped the subheadline to a single line, tightened the CTA tracking. Does that feel right?
+          </div>
+        </div>
+      </div>
+
+      <!-- Command bar -->
+      <div class="bg-surface-container-lowest border border-outline-variant/20 p-4 md:p-5 rounded-2xl shadow-2xl shadow-on-background/10 space-y-4">
+        <div class="flex flex-wrap gap-2 pb-3 border-b border-surface-container">
+          <button class="suggest-chip px-3 md:px-4 py-1.5 rounded-full bg-surface-container eyebrow transition-colors">More minimal</button>
+          <button class="suggest-chip px-3 md:px-4 py-1.5 rounded-full bg-surface-container eyebrow transition-colors">Warmer tone</button>
+          <button class="suggest-chip px-3 md:px-4 py-1.5 rounded-full bg-surface-container eyebrow transition-colors">Add Gallery</button>
+          <button class="suggest-chip px-3 md:px-4 py-1.5 rounded-full bg-surface-container eyebrow transition-colors">Compact Header</button>
+          <button class="suggest-chip px-3 md:px-4 py-1.5 rounded-full bg-surface-container eyebrow transition-colors">Darker palette</button>
+        </div>
+
+        <div class="flex items-center gap-3 bg-surface-container-low rounded-xl px-4 py-2 border border-outline-variant/10">
+          <div class="flex -space-x-2 shrink-0">
+            <div class="w-5 h-5 rounded-full bg-primary border-2 border-white"></div>
+            <div class="w-5 h-5 rounded-full bg-[#1C1A17] border-2 border-white"></div>
+            <div class="w-5 h-5 rounded-full bg-surface-container-highest border-2 border-white"></div>
+          </div>
+          <input id="refine-input"
+            class="flex-1 bg-transparent border-none focus:ring-0 text-sm placeholder:text-surface-dim min-w-0 font-light"
+            placeholder="Describe what feels off..."
+            type="text"/>
+          <button id="send-btn"
+            class="w-9 h-9 rounded-full bg-on-background text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shrink-0">
+            <span class="material-symbols-outlined text-sm">send</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <a href="#section-3" class="eyebrow text-on-surface-variant hover:text-primary transition-colors border-b border-transparent hover:border-primary">
+          ← Back to preview
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 md:gap-8 px-5 md:px-8 py-2.5 bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/50 shadow-[0_1px_4px_rgba(0,0,0,0.1)]">
+  <a href="#section-1" class="nav-btn flex flex-col items-center gap-0.5 text-stone-400 hover:scale-110 transition-transform active:scale-95" data-nav-section="1">
+    <span class="material-symbols-outlined text-xl">grid_view</span>
+    <span class="nav-label eyebrow" style="font-size:9px">Editor</span>
+  </a>
+  <a href="#section-2" class="nav-btn flex flex-col items-center gap-0.5 text-stone-400 hover:scale-110 transition-transform active:scale-95" data-nav-section="2">
+    <span class="material-symbols-outlined text-xl">auto_awesome</span>
+    <span class="nav-label eyebrow" style="font-size:9px">Identity</span>
+  </a>
+  <a href="#section-3" class="nav-btn flex flex-col items-center gap-0.5 text-stone-400 hover:scale-110 transition-transform active:scale-95" data-nav-section="3">
+    <span class="material-symbols-outlined text-xl">layers</span>
+    <span class="nav-label eyebrow" style="font-size:9px">Preview</span>
+  </a>
+  <a href="#section-4" class="nav-btn flex flex-col items-center gap-0.5 text-stone-400 hover:scale-110 transition-transform active:scale-95" data-nav-section="4">
+    <span class="material-symbols-outlined text-xl">tune</span>
+    <span class="nav-label eyebrow" style="font-size:9px">Refine</span>
+  </a>
+</nav>
+
+<!-- Global grid overlay -->
+<div class="fixed inset-0 pointer-events-none opacity-[0.025] z-[100] registration-grid"></div>
+
+<script>
+/* ── Hamburger ────────────────────────────────────────────── */
+const hamburgerBtn = document.getElementById('hamburger-btn');
+const mobileMenu   = document.getElementById('mobile-menu');
+let menuOpen = false;
+
+hamburgerBtn.addEventListener('click', () => {
+  menuOpen = !menuOpen;
+  mobileMenu.classList.toggle('open', menuOpen);
+});
+document.querySelectorAll('.mobile-menu-link').forEach(link => {
+  link.addEventListener('click', () => { menuOpen = false; mobileMenu.classList.remove('open'); });
+});
+window.addEventListener('scroll', () => {
+  if (menuOpen) { menuOpen = false; mobileMenu.classList.remove('open'); }
+}, { passive: true });
+
+/* ── Style chips ──────────────────────────────────────────── */
+document.querySelectorAll('.style-chip').forEach(chip => {
+  chip.addEventListener('click', () => chip.classList.toggle('selected'));
+});
+
+/* ── Suggest chips ────────────────────────────────────────── */
+document.querySelectorAll('.suggest-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const input = document.getElementById('refine-input');
+    input.value = chip.textContent.trim();
+    input.focus();
+  });
+});
+
+/* ── Section tracker ──────────────────────────────────────── */
+const sectionIds   = ['section-1','section-2','section-3','section-4'];
+const progressDots = document.querySelectorAll('.progress-dot');
+const navBtns      = document.querySelectorAll('.nav-btn');
+
+function setActive(idx) {
+  progressDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  navBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+}
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const i = sectionIds.indexOf(e.target.id);
+      if (i !== -1) setActive(i);
+    }
+  });
+}, { threshold: 0.45 });
+sectionIds.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+
+/* ── AI Website Generation ────────────────────────────────── */
+let generatedHTML = null;
+let brandContext  = '';
+
+const genStatuses = [
+  'Analysing brand personality...',
+  'Mapping tone to design tokens...',
+  'Selecting SLDS 2 components...',
+  'Composing layout structure...',
+  'Writing brand-authentic copy...',
+  'Applying typography system...',
+  'Finalising colour relationships...',
+];
+
+async function generateWebsite(brandDescription, styleChips) {
+  const overlay   = document.getElementById('generating-overlay');
+  const statusEl  = document.getElementById('gen-status');
+  const preview   = document.getElementById('site-preview');
+
+  // Show overlay
+  overlay.classList.remove('hidden');
+
+  // Cycle status messages
+  let si = 0;
+  const statusInterval = setInterval(() => {
+    statusEl.textContent = genStatuses[si++ % genStatuses.length];
+  }, 1200);
+
+  const selectedStyles = styleChips.length ? `\nSelected style keywords: ${styleChips.join(', ')}` : '';
+
+  const prompt = `You are an expert web designer and developer. A user has described their brand and wants a complete, beautiful single-page website prototype.
+
+Brand description: "${brandDescription}"${selectedStyles}
+
+Generate a complete, self-contained HTML page for their business website. Requirements:
+- Use Inter font from Google Fonts
+- Use a colour palette derived from the brand personality (NOT generic)
+- Include: nav, hero section, about/story section, product/service section, a quote or testimonial, footer
+- The design should feel authentic to the brand described — not generic
+- Use CSS variables for theming, inline <style> block
+- Tailwind CDN is NOT available — write all CSS manually
+- Use ONLY HTML, CSS, JS in one file — no external dependencies except Google Fonts
+- Make it mobile-responsive
+- Hero text should be large, centered, and impactful
+- Typography: use font-weight: 300 for large headings, 400-500 for body
+- letter-spacing: -0.03em on large headings
+- The site should look like a professional designer made it
+- Include real content, not Lorem Ipsum — derive it from the brand description
+- Output ONLY the complete HTML document, nothing else. Start with <!DOCTYPE html>`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(statusInterval);
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.content.map(b => b.text || '').join('');
+
+    // Extract HTML
+    let html = rawText;
+    const match = rawText.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+    if (match) html = match[0];
+
+    generatedHTML = html;
+
+    // Render in an iframe
+    renderGeneratedSite(html, brandDescription);
+
+    // Update URL bar
+    const slug = brandDescription.split(' ').slice(0,3).join('').toLowerCase().replace(/[^a-z]/g,'');
+    document.getElementById('preview-url').textContent = `${slug || 'mybrand'}.com`;
+    document.getElementById('component-count').textContent = 'AI generated · SLDS 2 tokens';
+
+    // Extract brand title for section 2
+    const titleWords = brandDescription.split(/[.,!?]/)[0].trim();
+    document.getElementById('brand-interpretation-title').textContent =
+      deriveBrandKeywords(brandDescription);
+
+  } catch (err) {
+    clearInterval(statusInterval);
+    statusEl.textContent = 'Something went wrong. Showing placeholder.';
+    setTimeout(() => overlay.classList.add('hidden'), 2000);
+    console.error(err);
+  }
+
+  overlay.classList.add('hidden');
+}
+
+function renderGeneratedSite(html, brandDesc) {
+  const preview = document.getElementById('site-preview');
+
+  // Replace with iframe
+  preview.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.id = 'generated-iframe';
+  iframe.style.cssText = 'width:100%;height:100%;border:none;display:block;';
+  iframe.sandbox = 'allow-scripts allow-same-origin';
+  preview.appendChild(iframe);
+
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+}
+
+function deriveBrandKeywords(desc) {
+  const lower = desc.toLowerCase();
+  const keywords = [];
+
+  if (lower.includes('minimal') || lower.includes('clean') || lower.includes('simple')) keywords.push('Minimal');
+  if (lower.includes('warm') || lower.includes('cozy') || lower.includes('local')) keywords.push('Warm');
+  if (lower.includes('premium') || lower.includes('luxury') || lower.includes('artisan')) keywords.push('Artisan');
+  if (lower.includes('bold') || lower.includes('expressive') || lower.includes('vibrant')) keywords.push('Bold');
+  if (lower.includes('tech') || lower.includes('precise') || lower.includes('technical')) keywords.push('Precise');
+  if (lower.includes('playful') || lower.includes('fun') || lower.includes('colorful')) keywords.push('Playful');
+  if (lower.includes('coffee') || lower.includes('roast') || lower.includes('brew')) keywords.push('Unhurried');
+  if (lower.includes('japan') || lower.includes('minimal')) keywords.push('Tactile');
+
+  if (keywords.length === 0) keywords.push('Distinctive', 'Authentic', 'Purposeful');
+  return keywords.slice(0, 3).join(' · ');
+}
+
+/* ── Analyse button: scroll to section 2, then generate ──── */
+document.getElementById('analyze-btn').addEventListener('click', async e => {
+  e.preventDefault();
+
+  const brandInput = document.getElementById('brand-input').value.trim();
+  const selectedChips = [...document.querySelectorAll('.style-chip.selected')].map(c => c.textContent.trim());
+
+  // Scroll to section 2 immediately
+  document.getElementById('section-2').scrollIntoView({ behavior: 'smooth' });
+
+  if (brandInput) {
+    brandContext = brandInput;
+    // Update interpretation section dynamically
+    document.getElementById('brand-interpretation-title').textContent = 'Analysing...';
+
+    // Wait a beat then begin generation
+    setTimeout(async () => {
+      await generateWebsite(brandInput, selectedChips);
+    }, 600);
+  }
+});
+
+/* ── Build my website button ──────────────────────────────── */
+document.getElementById('build-website-btn').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('section-3').scrollIntoView({ behavior: 'smooth' });
+
+  // If we have brand context but haven't generated yet, generate now
+  if (brandContext && !generatedHTML) {
+    const selectedChips = [...document.querySelectorAll('.style-chip.selected')].map(c => c.textContent.trim());
+    generateWebsite(brandContext, selectedChips);
+  } else if (!generatedHTML) {
+    // Use placeholder text as default
+    const placeholder = document.getElementById('brand-input').placeholder;
+    brandContext = placeholder;
+    generateWebsite(placeholder, []);
+  }
+});
+
+/* ── Chat: AI Refinement ──────────────────────────────────── */
+const sendBtn     = document.getElementById('send-btn');
+const refineInput = document.getElementById('refine-input');
+const chatHistory = document.getElementById('chat-history');
+
+function addMsg(text, isUser) {
+  const d = document.createElement('div');
+  d.className = 'flex gap-3 ' + (isUser ? 'justify-end' : 'justify-start');
+  d.innerHTML = isUser
+    ? `<div class="bg-on-background text-white text-xs px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-xs font-light">${text}</div>`
+    : `<div class="w-7 h-7 rounded-full bg-primary shrink-0 flex items-center justify-center mt-0.5">
+         <span class="material-symbols-outlined text-white text-xs">auto_awesome</span>
+       </div>
+       <div class="bg-surface-container-lowest border border-outline-variant/20 text-xs px-4 py-2.5 rounded-2xl rounded-tl-sm max-w-xs text-on-secondary-container font-light">
+         ${text}
+       </div>`;
+  chatHistory.appendChild(d);
+  chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+async function sendRefinement() {
+  const text = refineInput.value.trim();
+  if (!text) return;
+
+  addMsg(text, true);
+  refineInput.value = '';
+
+  // Show typing indicator
+  const typingId = 'typing-' + Date.now();
+  const typingEl = document.createElement('div');
+  typingEl.id = typingId;
+  typingEl.className = 'flex gap-3 justify-start';
+  typingEl.innerHTML = `<div class="w-7 h-7 rounded-full bg-primary shrink-0 flex items-center justify-center mt-0.5">
+    <span class="material-symbols-outlined text-white text-xs">auto_awesome</span>
+  </div>
+  <div class="bg-surface-container-lowest border border-outline-variant/20 text-xs px-4 py-2.5 rounded-2xl rounded-tl-sm text-on-secondary-container font-light">
+    <span class="pulse-dot inline-block w-1 h-1 rounded-full bg-primary mr-1"></span>
+    <span class="pulse-dot inline-block w-1 h-1 rounded-full bg-primary mx-0.5" style="animation-delay:0.3s"></span>
+    <span class="pulse-dot inline-block w-1 h-1 rounded-full bg-primary ml-0.5" style="animation-delay:0.6s"></span>
+  </div>`;
+  chatHistory.appendChild(typingEl);
+  chatHistory.scrollTop = chatHistory.scrollHeight;
+
+  try {
+    const currentHTML = generatedHTML || 'No website generated yet.';
+
+    const prompt = `You are helping refine a generated brand website. 
+
+Original brand: "${brandContext}"
+User's refinement request: "${text}"
+
+Current website HTML (abbreviated context):
+${currentHTML.substring(0, 2000)}...
+
+Please:
+1. Respond with a brief, friendly acknowledgment of what you changed (1-2 sentences max)
+2. Then output the COMPLETE updated HTML document starting with <!DOCTYPE html>
+
+Separate your acknowledgment from the HTML with the marker: ===HTML===`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    const raw = data.content.map(b => b.text || '').join('');
+
+    // Extract acknowledgment and HTML
+    let ackText = '';
+    let newHTML = '';
+
+    if (raw.includes('===HTML===')) {
+      const parts = raw.split('===HTML===');
+      ackText = parts[0].trim();
+      const htmlMatch = parts[1].match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      if (htmlMatch) newHTML = htmlMatch[0];
+    } else {
+      const htmlMatch = raw.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      if (htmlMatch) {
+        newHTML = htmlMatch[0];
+        ackText = raw.replace(htmlMatch[0], '').trim().split('\n')[0];
+      } else {
+        ackText = raw.trim().substring(0, 200);
+      }
+    }
+
+    // Remove typing indicator
+    document.getElementById(typingId)?.remove();
+
+    if (ackText) addMsg(ackText || 'Done — updated the site.', false);
+
+    if (newHTML) {
+      generatedHTML = newHTML;
+      renderGeneratedSite(newHTML, brandContext);
+      document.getElementById('section-3').scrollIntoView({ behavior: 'smooth' });
+    }
+
+  } catch (err) {
+    document.getElementById(typingId)?.remove();
+    addMsg("Couldn't apply that change right now. Please try again.", false);
+    console.error(err);
+  }
+}
+
+sendBtn.addEventListener('click', sendRefinement);
+refineInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendRefinement(); });
+</script>
+
+</body>
+</html>
